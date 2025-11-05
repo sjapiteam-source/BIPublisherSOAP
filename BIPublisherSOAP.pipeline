@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<con:pipelineEntry xmlns:con="http://www.bea.com/wli/sb/pipeline/config" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:oper="http://xmlns.oracle.com/servicebus/pipeline/operations">
+    <con:coreEntry>
+        <con:description>Pipeline para Oracle BI Publisher SOAP</con:description>
+        <con:binding type="Mixed" xsi:type="con:MixedBindingType">
+            <con:request type="XML"/>
+            <con:response type="XML"/>
+        </con:binding>
+        <oper:operations>
+            <oper:monitoring enabled="false" aggregationInterval="10" level="pipeline"/>
+            <oper:reporting>true</oper:reporting>
+            <oper:logging enabled="true" level="debug"/>
+            <oper:sla-alerting enabled="true" level="normal"/>
+            <oper:pipeline-alerting enabled="true" level="normal"/>
+        </oper:operations>
+    </con:coreEntry>
+    <con1:router xmlns:ser="http://www.bea.com/wli/sb/services" xmlns:tran="http://www.bea.com/wli/sb/transports" xmlns:env="http://www.bea.com/wli/config/env" xmlns:http="http://www.bea.com/wli/sb/transports/http" xmlns:con="http://www.bea.com/wli/sb/stages/config" xmlns:con1="http://www.bea.com/wli/sb/pipeline/config" xmlns:con2="http://www.bea.com/wli/sb/stages/routing/config" xmlns:con3="http://www.bea.com/wli/sb/stages/transform/config">
+        <con1:pipeline name="PipelinePairNode1_request" type="request">
+            <con1:stage name="LogRequest">
+                <con1:context>
+                    <con:userNsDecl prefix="ws" namespace="http://ws.bip.unav.es/"/>
+                </con1:context>
+                <con1:actions>
+                    <con:log>
+                        <con2:id>_ActionId-1</con2:id>
+                        <con:logLevel>info</con:logLevel>
+                        <con:expr>
+                            <con2:xqueryText>fn:concat('[BIPublisherSOAP] Request received')</con2:xqueryText>
+                        </con:expr>
+                        <con:message>BIPublisher Request</con:message>
+                    </con:log>
+                    <con:log>
+                        <con2:id>_ActionId-2</con2:id>
+                        <con:logLevel>debug</con:logLevel>
+                        <con:expr>
+                            <con2:xqueryText>$body</con2:xqueryText>
+                        </con:expr>
+                        <con:message>BIPublisher Request Body</con:message>
+                    </con:log>
+                </con1:actions>
+            </con1:stage>
+            <con1:stage name="TransformRequest">
+                <con1:context>
+                    <con:userNsDecl prefix="ws" namespace="http://ws.bip.unav.es/"/>
+                    <con:userNsDecl prefix="pub" namespace="http://xmlns.oracle.com/oxp/service/PublicReportService"/>
+                </con1:context>
+                <con1:actions>
+                    <con:log>
+                        <con2:id>_ActionId-3a</con2:id>
+                        <con:logLevel>info</con:logLevel>
+                        <con:expr>
+                            <con2:xqueryText>fn:concat('[BIPublisherSOAP] Before transformation')</con2:xqueryText>
+                        </con:expr>
+                        <con:message>Before Transformation</con:message>
+                    </con:log>
+                    <con:log>
+                        <con2:id>_ActionId-3b</con2:id>
+                        <con:logLevel>debug</con:logLevel>
+                        <con:expr>
+                            <con2:xqueryText>$body</con2:xqueryText>
+                        </con:expr>
+                        <con:message>Body Before Transformation</con:message>
+                    </con:log>
+                    <con3:replace varName="body" contents-only="true">
+                        <con2:id>_ActionId-3</con2:id>
+                        <con3:location>
+                            <con2:xpathText>.</con2:xpathText>
+                        </con3:location>
+                        <con3:expr>
+                            <con2:xqueryTransform>
+                                <con2:resource ref="HerramientasComunes/informesBiPublisher/SOAP/RequestTransformation"/>
+                                <con2:param name="request">
+                                    <con2:path>$body/*</con2:path>
+                                </con2:param>
+                            </con2:xqueryTransform>
+                        </con3:expr>
+                    </con3:replace>
+                    <con:log>
+                        <con2:id>_ActionId-4</con2:id>
+                        <con:logLevel>info</con:logLevel>
+                        <con:expr>
+                            <con2:xqueryText>fn:concat('[BIPublisherSOAP] Request transformed')</con2:xqueryText>
+                        </con:expr>
+                        <con:message>BIPublisher Request Transformed</con:message>
+                    </con:log>
+                    <con:log>
+                        <con2:id>_ActionId-4a</con2:id>
+                        <con:logLevel>debug</con:logLevel>
+                        <con:expr>
+                            <con2:xqueryText>$body</con2:xqueryText>
+                        </con:expr>
+                        <con:message>Body After Transformation</con:message>
+                    </con:log>
+                </con1:actions>
+            </con1:stage>
+        </con1:pipeline>
+        <con1:pipeline name="PipelinePairNode1_response" type="response">
+            <con1:stage name="LogResponse">
+                <con1:context/>
+                <con1:actions>
+                    <con:log>
+                        <con2:id>_ActionId-5</con2:id>
+                        <con:logLevel>info</con:logLevel>
+                        <con:expr>
+                            <con2:xqueryText>fn:concat('[BIPublisherSOAP] Response received')</con2:xqueryText>
+                        </con:expr>
+                        <con:message>BIPublisher Response</con:message>
+                    </con:log>
+                    <con:log>
+                        <con2:id>_ActionId-6</con2:id>
+                        <con:logLevel>debug</con:logLevel>
+                        <con:expr>
+                            <con2:xqueryText>$body</con2:xqueryText>
+                        </con:expr>
+                        <con:message>BIPublisher Response Body</con:message>
+                    </con:log>
+                </con1:actions>
+            </con1:stage>
+            <con1:stage name="TransformResponse">
+                <con1:context>
+                    <con:userNsDecl prefix="ws" namespace="http://ws.bip.unav.es/"/>
+                    <con:userNsDecl prefix="pub" namespace="http://xmlns.oracle.com/oxp/service/PublicReportService"/>
+                </con1:context>
+                <con1:actions>
+                    <con3:replace varName="body" contents-only="true">
+                        <con2:id>_ActionId-7</con2:id>
+                        <con3:location>
+                            <con2:xpathText>.</con2:xpathText>
+                        </con3:location>
+                        <con3:expr>
+                            <con2:xqueryTransform>
+                                <con2:resource ref="HerramientasComunes/informesBiPublisher/SOAP/ResponseTransformation"/>
+                                <con2:param name="response">
+                                    <con2:path>$body/*</con2:path>
+                                </con2:param>
+                            </con2:xqueryTransform>
+                        </con3:expr>
+                    </con3:replace>
+                    <con:log>
+                        <con2:id>_ActionId-8</con2:id>
+                        <con:logLevel>info</con:logLevel>
+                        <con:expr>
+                            <con2:xqueryText>fn:concat('[BIPublisherSOAP] Response transformed')</con2:xqueryText>
+                        </con:expr>
+                        <con:message>BIPublisher Response Transformed</con:message>
+                    </con:log>
+                </con1:actions>
+            </con1:stage>
+        </con1:pipeline>
+        <con1:pipeline name="PipelinePairNode1_error" type="error">
+            <con1:stage name="ErrorHandling">
+                <con1:context/>
+                <con1:actions>
+                    <con:log>
+                        <con2:id>_ActionId-9</con2:id>
+                        <con:logLevel>error</con:logLevel>
+                        <con:expr>
+                            <con2:xqueryText>fn:concat('[BIPublisherSOAP] ERROR: ', $fault/ctx:reason/text())</con2:xqueryText>
+                        </con:expr>
+                        <con:message>BIPublisher Error</con:message>
+                    </con:log>
+                </con1:actions>
+            </con1:stage>
+        </con1:pipeline>
+        <con1:flow>
+            <con1:pipeline-node name="PipelinePairNode1">
+                <con1:request>PipelinePairNode1_request</con1:request>
+                <con1:response>PipelinePairNode1_response</con1:response>
+            </con1:pipeline-node>
+            <con1:route-node name="RouteToBI">
+                <con1:context/>
+                <con1:actions>
+                    <con2:route>
+                        <con2:id>_ActionId-10</con2:id>
+                        <con2:service ref="HerramientasComunes/informesBiPublisher/SOAP/BIPublisherSOAPBusiness" xsi:type="ref:BusinessServiceRef" xmlns:ref="http://www.bea.com/wli/sb/reference"/>
+                        <con2:outboundTransform/>
+                        <con2:responseTransform/>
+                    </con2:route>
+                </con1:actions>
+            </con1:route-node>
+        </con1:flow>
+    </con1:router>
+</con:pipelineEntry>
