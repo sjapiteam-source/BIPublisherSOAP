@@ -68,7 +68,7 @@
                         </con3:location>
                         <con3:expr>
                             <con2:xqueryTransform>
-                                <con2:resource ref="HerramientasComunes/informesBiPublisher/SOAP/RequestTransformation"/>
+                                <con2:resource ref="RequestTransformation"/>
                                 <con2:param name="request">
                                     <con2:path>$body/*</con2:path>
                                 </con2:param>
@@ -129,7 +129,7 @@
                         </con3:location>
                         <con3:expr>
                             <con2:xqueryTransform>
-                                <con2:resource ref="HerramientasComunes/informesBiPublisher/SOAP/ResponseTransformation"/>
+                                <con2:resource ref="ResponseTransformation"/>
                                 <con2:param name="response">
                                     <con2:path>$body/*</con2:path>
                                 </con2:param>
